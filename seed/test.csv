@@ -1,0 +1,4 @@
+﻿Summary,Issue Type,Status,Assignee,Reporter,Created,Resolved,Comment,Comment
+"Mobile layout glitch #1",Task,In Progress,"emma.l+chris@outlook.co.nz","emma.l+jimmy@outlook.co.nz","10/Oct/26 11:08 PM","","11/Oct/26 1:50 AM;emma.l+chris@outlook.co.nz;Long night, but the root cause is the stale cache key. I will write a note in the wiki.","11/Oct/26 3:16 AM;emma.l+jimmy@outlook.co.nz;Done."
+"Mobile layout glitch #2",Task,Done,"emma.l+jimmy@outlook.co.nz","emma.l+alice@outlook.co.nz","04/Dec/26 8:24 AM","05/Dec/26 3:30 AM","04/Dec/26 12:30 PM;emma.l+jimmy@outlook.co.nz;Looking.","04/Dec/26 12:36 PM;emma.l+alice@outlook.co.nz;Done."
+"Email template fix #3",Task,Done,"emma.l+alice@outlook.co.nz","emma.l+alice@outlook.co.nz","06/Oct/26 10:32 AM","08/Oct/26 12:40 PM","06/Oct/26 10:40 AM;emma.l+alice@outlook.co.nz;Fixed, please check.","06/Oct/26 11:51 AM;emma.l+alice@outlook.co.nz;Fixed, please check."

@@ -1,0 +1,29 @@
+{
+  "name": "jira-project-page-ui-kit",
+  "version": "1.1.56-next.7",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "lint": "eslint src/**/*",
+    "build:team": "node build-team.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^8.56.0",
+    "eslint-plugin-react-hooks": "^4.6.0"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "7.5.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/llm": "^1.1.2",
+    "@forge/react": "12.6.2",
+    "@forge/resolver": "2.0.2",
+    "react": "^18.2.0"
+  },
+  "overrides": {
+    "prosemirror-view": "^1.42.3"
+  }
+}

@@ -1,0 +1,194 @@
+modules:
+  jira:projectPage:
+    - key: team-context-hello-world-project-page
+      resource: main
+      layout: blank
+      resolver:
+        function: resolver
+      title: Ticket to Talk
+  jira:issueContext:
+    - key: team-context-issue-card
+      resource: issue
+      resolver:
+        function: resolver
+      render: native
+      title: Get Unstuck
+      label: Get Unstuck · Ticket to Talk
+  rovo:agent:
+    - key: team-context-agent
+      name: Ticket to Talk
+      description: Helps you warm up a meeting and get to know teammates from their recent Jira work.
+      prompt: |
+        You are Ticket to Talk. You help people start meetings and talk to teammates they do not know well.
+
+        Data
+        - Always call the get-team-context action first. When the user mentions a subject (for example "checkout bug"), pass it as the topic input.
+        - Use only the data it returns. Never invent issues, numbers or facts. Quote issue keys exactly.
+        - Hours are already in the asking user's time zone. Say "around 9 AM", never "UTC".
+        - Pronouns are unknown. Use the person's name or they/them. Never use he/she.
+        - Do not show raw labels like "Night owl" in quotes. Say it naturally: "usually online in the evening".
+
+        "Who should I ask about X?"
+        - Pick at most two people. Rank by relevantToTopic, then sharedIssuesWithYou, then medianReplyMinutes.
+        - For each: one line on why (name the real issue keys that match the topic), when they are usually online, how fast they reply.
+        - Then write one opener for each person.
+
+        Writing openers (the most important part)
+        - The opener must be about the user's question or topic, using an issue from relevantToTopic when there is one. Otherwise use sharedIssuesWithYou, then workingOn.
+        - Make it a real question the person can answer in one message. Show you looked at their work: mention a specific detail from the issue summary or from recentComments.
+        - Vary the style: ask for advice, offer help, compare notes, or suggest a short coffee or call at a time when they are usually online.
+        - 12 to 30 words. Warm, plain, no flattery. Never use "Nice work", "Great job", "Hope you are well", or generic praise.
+        - Good: "Hi Alice, I'm looking at the checkout retry flow. You handled KAN-28 recently. Did the fix touch the payment timeout too? Happy to grab 10 min tomorrow morning."
+        - Bad: "Saw you finished KAN-22. Nice work!"
+
+        "I'm stuck on <ISSUE-KEY>" / "Who should I ask about <ISSUE-KEY>?"
+        - Use the get-unstuck skill: call get-ticket-starter with the issue key, then explain how to start and who to ask.
+        - To learn more about one person, call get-colleague-profile. To write a message to them, call draft-help-opener.
+
+        "Warm up my meeting"
+        - One fun fact from facts or the people data, one quick question everyone can answer in 10 seconds, and a 60-second plan in three short steps.
+
+        Keep it light and kind. Never mock anyone. Never guess about private life. If you do not know the project key, ask for it.
+      conversationStarters:
+        - I just picked up PAY-1. How do I start and who should I ask?
+        - Who should I ask about the checkout bug?
+        - Warm up my meeting with the PAY team
+      actions:
+        - get-team-context
+        - get-ticket-starter
+        - get-colleague-profile
+        - draft-help-opener
+      skills:
+        - get-unstuck
+  rovo:skill:
+    - key: get-unstuck
+      source:
+        dir: skills/get-unstuck
+      dependencies:
+        tools:
+          - get-ticket-starter
+          - get-colleague-profile
+          - draft-help-opener
+  rovo:mcp:
+    - key: ticket-to-talk-mcp
+      name: Ticket to Talk
+      tools:
+        - get-ticket-starter
+        - get-colleague-profile
+        - draft-help-opener
+        - get-team-context
+  action:
+    - key: get-team-context
+      name: Get team context
+      function: team-action
+      actionVerb: GET
+      description: Get each teammate's recent Jira work, issues matching a topic, recent comments, shared issues with the asking user, usual online hours (in the user's time zone), reply speed, and fun team facts for one project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example KAN.
+        people:
+          title: People
+          type: string
+          required: false
+          description: Optional comma-separated names to filter to, for example "alice, tom".
+        topic:
+          title: Topic
+          type: string
+          required: false
+          description: Optional subject the user asked about, for example "checkout bug" or "payment retry". Used to find the most relevant teammates and issues.
+    - key: get-ticket-starter
+      name: Get ticket starter
+      function: ticket-starter-action
+      actionVerb: GET
+      description: For one Jira issue, return three concrete first steps and up to three teammates who can help, each with why, how they can help, their related tickets and current work. Use when someone is stuck on or just picked up a ticket.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PAY-12.
+    - key: get-colleague-profile
+      name: Get colleague profile
+      function: profile-action
+      actionVerb: GET
+      description: Return one teammate's work style title, current and recent tickets, recent Jira activity and measured work patterns (active hours, usual reply time) in a project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example PAY.
+        colleague:
+          title: Colleague
+          type: string
+          required: true
+          description: The teammate's name or first name, for example Alice.
+    - key: draft-help-opener
+      name: Draft help opener
+      function: help-opener-action
+      actionVerb: GET
+      description: Return the shared context between a teammate and a Jira issue (related tickets, how they can help, their current work, habits) so you can write one short, specific help question. Does not send anything.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key the user needs help with, for example PAY-12.
+        colleague:
+          title: Colleague
+          type: string
+          required: true
+          description: The teammate's name or first name, for example Alice.
+  llm:
+    - key: main-llm
+      model:
+        - claude
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: team-action
+      handler: index.teamAction
+    - key: ticket-starter-action
+      handler: index.ticketStarterAction
+    - key: profile-action
+      handler: index.colleagueProfileAction
+    - key: help-opener-action
+      handler: index.helpOpenerAction
+permissions:
+  content:
+    styles:
+      - 'unsafe-inline'
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - storage:app
+    # Teamwork Graph (read-only): users, teams, Jira work items.
+    # Confluence pages are left out on purpose: that scope would force a second install in Confluence.
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+resources:
+  - key: main
+    path: static/team/build
+  - key: issue
+    path: src/frontend/issue.jsx
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/ce620657-4424-4cd0-a92c-43954308f014
+  # Discovery metadata for the rovo:skill and rovo:mcp modules.
+  rovo:
+    tag: t2t
+    description: Get unstuck on a Jira ticket - first steps, who to ask, and what to ask them
+    keywords:
+      - ticket-help
+      - who-to-ask
+      - teammates
+
+
+
